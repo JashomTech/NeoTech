@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Managed pre-commit hook. Enable once per clone with:
+#   git config core.hooksPath .githooks
+# Runs the supply-chain tripwire against STAGED changes before every commit.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+if [ -x "$ROOT/scripts/check-supply-chain.sh" ]; then
+  "$ROOT/scripts/check-supply-chain.sh" --staged || {
+    echo ""
+    echo "Commit blocked by supply-chain tripwire. Review the finding above."
+    echo "Bypass only if you are certain: git commit --no-verify"
+    exit 1
+  }
+fi

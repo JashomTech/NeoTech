@@ -1,0 +1,12 @@
+# Changes to security-sensitive files require owner review.
+# Replace @rajdavee with your org security team once one exists.
+
+/.gitignore                         @rajdavee
+/.github/                           @rajdavee
+/.githooks/                         @rajdavee
+/scripts/check-supply-chain.sh      @rajdavee
+**/package.json                     @rajdavee
+**/pnpm-lock.yaml                   @rajdavee
+**/package-lock.json                @rajdavee
+**/yarn.lock                        @rajdavee
+/SECURITY.md                        @rajdavee

@@ -1,0 +1,61 @@
+name: supply-chain-guard
+
+# Server-side enforcement — runs on every PR and push to protected branches.
+# Make the "structural supply-chain tripwire" + "secret scan (gitleaks)" jobs
+# REQUIRED status checks in branch protection so no PR merges red.
+#
+# Actions are SHA-pinned and scanners run from pinned CLI binaries so this works
+# even on repos that enforce sha_pinning_required / selected-actions policies.
+
+on:
+  pull_request:
+  push:
+    branches: [main, master, development, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  tripwire:
+    name: structural supply-chain tripwire
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Run supply-chain check
+        run: |
+          chmod +x scripts/check-supply-chain.sh
+          ./scripts/check-supply-chain.sh
+
+  secrets:
+    name: secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      # Open-source gitleaks CLI (MIT) — the gitleaks-action wrapper demands a
+      # paid license on org repos; the binary itself is free.
+      - name: Install gitleaks
+        run: |
+          VER=8.18.4
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${VER}/gitleaks_${VER}_linux_x64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+      - name: Scan working tree for secrets
+        run: gitleaks detect --source . --no-git --no-banner --redact --exit-code 1
+
+  deps:
+    name: dependency vulnerability scan (osv-scanner)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      # Advisory only (does not block merge). Installed from pinned CLI binary.
+      - name: Install & run osv-scanner
+        run: |
+          VER=1.9.2
+          curl -sSfL "https://github.com/google/osv-scanner/releases/download/v${VER}/osv-scanner_${VER}_linux_amd64" -o /tmp/osv 2>/dev/null \
+            || curl -sSfL "https://github.com/google/osv-scanner/releases/download/v${VER}/osv-scanner_linux_amd64" -o /tmp/osv
+          chmod +x /tmp/osv
+          /tmp/osv scan --recursive --skip-git ./ || true
