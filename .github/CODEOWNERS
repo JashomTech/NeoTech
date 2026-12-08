@@ -1,12 +1,12 @@
 # Changes to security-sensitive files require owner review.
-# Replace @rajdavee with your org security team once one exists.
+# Owner: Soham Thaker (Tech Lead), moved from Raj (rajdavee) on 8 Dec 2026.
 
-/.gitignore                         @rajdavee
-/.github/                           @rajdavee
-/.githooks/                         @rajdavee
-/scripts/check-supply-chain.sh      @rajdavee
-**/package.json                     @rajdavee
-**/pnpm-lock.yaml                   @rajdavee
-**/package-lock.json                @rajdavee
-**/yarn.lock                        @rajdavee
-/SECURITY.md                        @rajdavee
+/.gitignore                         @thaker-jashom
+/.github/                           @thaker-jashom
+/.githooks/                         @thaker-jashom
+/scripts/check-supply-chain.sh      @thaker-jashom
+**/package.json                     @thaker-jashom
+**/pnpm-lock.yaml                   @thaker-jashom
+**/package-lock.json                @thaker-jashom
+**/yarn.lock                        @thaker-jashom
+/SECURITY.md                        @thaker-jashom
